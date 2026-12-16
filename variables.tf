@@ -27,10 +27,18 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.application_insights_api_keys : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.application_insights_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.application_insights_api_keys : (
         v.read_permissions == null || (alltrue([for x in v.read_permissions : contains(["agentconfig", "aggregate", "api", "draft", "extendqueries", "search"], x)]))
       )
     ])
-    error_message = "must be one of: agentconfig, aggregate, api, draft, extendqueries, search"
+    error_message = "must be one of: \"agentconfig\", \"aggregate\", \"api\", \"draft\", \"extendqueries\", \"search\""
   }
   validation {
     condition = alltrue([
@@ -38,8 +46,8 @@ EOT
         v.write_permissions == null || (alltrue([for x in v.write_permissions : contains(["annotations"], x)]))
       )
     ])
-    error_message = "must be one of: annotations"
+    error_message = "must be one of: \"annotations\""
   }
-  # Note: 3 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 1 additional provider-side validator is enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
